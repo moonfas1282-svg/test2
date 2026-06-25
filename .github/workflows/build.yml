@@ -1,0 +1,31 @@
+name: Build via EAS (cần tài khoản Expo + EXPO_TOKEN)
+
+# Workflow này CHỈ chạy khi bấm tay, và cần secret EXPO_TOKEN.
+# Nếu chưa có tài khoản Expo, BỎ QUA workflow này, dùng "Build APK (Local...)".
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup EAS
+        uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build APK (cloud, EAS)
+        run: eas build --platform android --profile preview --non-interactive --no-wait
